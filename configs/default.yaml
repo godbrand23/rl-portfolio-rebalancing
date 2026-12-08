@@ -1,0 +1,55 @@
+# Full experiment configuration. Every key is optional; omitted keys use the
+# defaults defined in src/rlpf/config.py. Override from the CLI with
+#   --set costs.fee_bps=25 --set train.total_timesteps=50000
+
+data:
+  tickers: [BTC-USD, ETH-USD, NVDA, TSLA, ARKK]   # crypto + growth equities
+  start: "2018-01-01"
+  end: "2026-11-30"
+  train_end: "2022-12-31"
+  val_end: "2024-06-30"      # validation: 2023-01 .. 2024-06, test: 2024-07 .. end
+  cache_dir: data/raw
+  periods_per_year: 252      # all series are aligned to equity trading days
+  risk_free_annual: 0.0
+  synthetic: false           # true -> regime-switching synthetic prices (no internet)
+
+features:
+  lookback: 30
+  rsi_window: 14
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  vol_window: 20
+
+costs:
+  fee_bps: 10.0              # proportional exchange / broker fee
+  slippage_bps: 5.0          # linear slippage
+
+reward:
+  kind: log_return           # log_return | dsr (differential Sharpe ratio)
+  turnover_penalty: 0.001    # extra penalty per unit of traded notional
+  scale: 100.0
+  dsr_eta: 0.01
+
+env:
+  action_scale: 4.0          # softmax temperature on the raw action
+  episode_length: 252        # random-window training episodes
+
+train:
+  total_timesteps: 100000
+  eval_freq: 5000
+  seeds: [0, 1, 2]
+  learning_rate: 0.0003
+  buffer_size: 100000
+  learning_starts: 1000
+  batch_size: 256
+  gamma: 0.99
+  tau: 0.005
+  net_arch: [256, 256]
+  ddpg_noise_sigma: 0.1
+  device: auto
+
+baselines:
+  rebalance_every: 21        # ~monthly for Equal Weight and Markowitz
+  markowitz_window: 126
+  markowitz_risk_aversion: 3.0

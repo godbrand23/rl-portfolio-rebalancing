@@ -1,0 +1,11 @@
+# Fast end-to-end check (a few minutes on CPU). Results are NOT meaningful;
+# this only verifies that the whole pipeline runs.
+data:
+  synthetic: true
+
+train:
+  total_timesteps: 5000
+  eval_freq: 1000
+  learning_starts: 500
+  seeds: [0]
+  net_arch: [64, 64]
